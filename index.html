@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QVH — Motion Script: Quantum Security & You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00B0B9;
+    --teal-dim: #007F86;
+    --dark: #0D1117;
+    --dark-2: #141B24;
+    --dark-3: #1C2733;
+    --amber: #E8A444;
+    --red-soft: #C0392B;
+    --white: #F4F1EC;
+    --white-dim: #A8A49E;
+    --line: rgba(0,176,185,0.18);
+    --mono: 'DM Mono', monospace;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Instrument Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    border-bottom: 1px solid var(--line);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(13,17,23,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo-mark {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+  .logo-mark span { color: var(--white-dim); }
+  .masthead-right {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--white-dim);
+    letter-spacing: 0.12em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 100px 48px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--teal);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--teal);
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--white-dim);
+    letter-spacing: 0.08em;
+    margin-top: 24px;
+    font-family: var(--mono);
+  }
+
+  /* ── COMPARISON BANNER ── */
+  .comparison-intro {
+    background: var(--dark-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 40px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: linear-gradient(to right, var(--dark-2) 50%, rgba(0,176,185,0.04) 50%);
+  }
+  .comp-col {
+    padding: 32px 40px;
+  }
+  .comp-col.theirs {
+    background: var(--dark-2);
+    border-right: 1px solid var(--line);
+    opacity: 0.7;
+  }
+  .comp-col.ours {
+    background: rgba(0,176,185,0.03);
+  }
+  .comp-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .badge-them { color: var(--white-dim); border-color: rgba(255,255,255,0.15); }
+  .badge-us { color: var(--teal); border-color: var(--teal); }
+  .comp-col p {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--white-dim);
+    font-style: italic;
+  }
+  .comp-col.ours p { color: var(--white); }
+  .comp-note {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--amber);
+    margin-top: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 48px;
+    margin: 64px 0 48px;
+  }
+  .section-divider .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--teal);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .section-divider .line { flex: 1; height: 1px; background: var(--line); }
+
+  /* ── SCRIPT WRAPPER ── */
+  .script-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 48px 120px;
+  }
+
+  /* ── SCENE ── */
+  .scene {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0 40px;
+    margin-bottom: 80px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .scene.visible { opacity: 1; transform: none; }
+
+  .scene-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .scene-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.15em;
+    writing-mode: horizontal-tb;
+    margin-bottom: 12px;
+    white-space: nowrap;
+  }
+  .scene-line {
+    width: 1px;
+    flex: 1;
+    background: linear-gradient(to bottom, var(--teal-dim), transparent);
+    min-height: 40px;
+  }
+  .scene-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    margin-bottom: 12px;
+    box-shadow: 0 0 12px var(--teal);
+  }
+
+  .scene-body {}
+
+  .scene-title {
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .scene-duration {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--white-dim);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+  }
+
+  .scene-vo {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.6vw, 26px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--white);
+    margin: 18px 0 28px;
+    font-style: italic;
+    border-left: 2px solid var(--teal);
+    padding-left: 24px;
+  }
+  .scene-vo strong {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--teal);
+  }
+
+  .scene-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .meta-block {
+    background: var(--dark-2);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    border-radius: 2px;
+  }
+  .meta-block.full { grid-column: 1 / -1; }
+  .meta-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 8px;
+  }
+  .meta-label.visual { color: var(--amber); }
+  .meta-label.transition { color: #9B7FC7; }
+  .meta-label.notes { color: #5BAD8E; }
+  .meta-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: rgba(244,241,236,0.75);
+    font-family: var(--sans);
+    font-weight: 400;
+  }
+  .meta-text em { color: var(--white); font-style: normal; }
+
+  /* ── CONSOLIDATED VO ── */
+  .clean-vo-section {
+    background: var(--dark-2);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 56px;
+    margin: 0 48px 80px;
+  }
+  .clean-vo-section h2 {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .vo-block {
+    margin-bottom: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 24px;
+    align-start: start;
+  }
+  .vo-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .vo-block-num {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--teal);
+    opacity: 0.3;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .vo-block-text {
+    font-family: var(--serif);
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--white);
+    font-style: italic;
+  }
+  .vo-block-time {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--white-dim);
+    letter-spacing: 0.15em;
+    margin-top: 10px;
+    display: block;
+    font-style: normal;
+  }
+
+  /* ── CSE NOTE ── */
+  .cse-block {
+    background: rgba(232,164,68,0.06);
+    border: 1px solid rgba(232,164,68,0.25);
+    border-left: 3px solid var(--amber);
+    padding: 28px 32px;
+    margin: 0 48px 64px;
+    border-radius: 2px;
+  }
+  .cse-block h3 {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .cse-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 32px;
+  }
+  .cse-list li {
+    font-size: 13px;
+    color: rgba(244,241,236,0.75);
+    font-family: var(--sans);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .cse-list li::before {
+    content: '→';
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer .brand {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+  footer .brand span {
+    color: var(--white-dim);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  footer .tagline {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--white-dim);
+  }
+
+  /* ── PULSE ANIMATION ── */
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 6px var(--teal); opacity: 1; }
+    50% { box-shadow: 0 0 20px var(--teal), 0 0 40px var(--teal); opacity: 0.7; }
+  }
+  .scene-dot { animation: pulse-dot 3s ease-in-out infinite; }
+
+  /* ── SCAN LINE EFFECT ── */
+  @keyframes scan {
+    0% { top: -10%; }
+    100% { top: 110%; }
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--teal), transparent);
+    opacity: 0.2;
+    animation: scan 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    .masthead, .hero, .script-wrap { padding-left: 24px; padding-right: 24px; }
+    .comparison-intro { grid-template-columns: 1fr; background: var(--dark-2); }
+    .comp-col.theirs { border-right: none; border-bottom: 1px solid var(--line); }
+    .scene { grid-template-columns: 48px 1fr; gap: 0 20px; }
+    .scene-meta { grid-template-columns: 1fr; }
+    .clean-vo-section { margin: 0 24px 64px; padding: 32px 24px; }
+    .cse-block { margin: 0 24px 48px; }
+    .cse-list { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="logo-mark">QVH <span>/ Quantum Vision Holdings</span></div>
+  <div class="masthead-right">PRODUCTION SCRIPT · CSE COMPLIANT · V2.0</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">Motion Design Video Script</div>
+  <h1>Quantum Security<br><em>&amp; You</em></h1>
+  <div class="hero-sub">Healthcare Audience Edition · ~1 min 45 sec · 8 Scenes</div>
+</section>
+
+<!-- COMPARISON BANNER -->
+<div class="comparison-intro">
+  <div class="comp-col theirs">
+    <div class="comp-badge badge-them">Generic AI Draft</div>
+    <p>"Quantum computing is discussed almost daily in the media. But what does it actually mean — especially for healthcare? A classical computer processes information as zeros and ones, one calculation at a time..."</p>
+    <div class="comp-note">↑ Passive open. Borrowed framing. No emotional stakes. Reads like a summary, not a story.</div>
+  </div>
+  <div class="comp-col ours">
+    <div class="comp-badge badge-us">QVH Script</div>
+    <p>"Somewhere right now, a physician is looking at a scan. A pharmacist is checking a prescription. A researcher is reading a genome. Every one of those decisions rests on an invisible assumption: that the data beneath them is protected."</p>
+    <div class="comp-note" style="color: var(--teal);">↑ Opens in a human moment. Stakes are immediate. Viewer is already in the room.</div>
+  </div>
+</div>
+
+<!-- SECTION LABEL -->
+<div class="section-divider">
+  <div class="label">Full Production Script</div>
+  <div class="line"></div>
+</div>
+
+<!-- SCRIPT -->
+<div class="script-wrap">
+
+  <!-- SCENE 01 -->
+  <div class="scene" id="sc01">
+    <div class="scene-spine">
+      <div class="scene-num">SC.01</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        The Human Anchor
+        <span class="scene-duration">0:00 – 0:14</span>
+      </div>
+      <div class="scene-vo">
+        "Somewhere right now, a physician is looking at a scan. A pharmacist is checking a prescription. A researcher is reading a genome. Every one of those decisions rests on an invisible assumption: that the data beneath them is <strong>protected</strong>. That assumption has held — until recently, reliably. The question now worth asking is: <strong>for how much longer</strong>?"
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Black cold open. Three images dissolve in and out — each occupying the full frame for 2 seconds: (1) a physician's eye, reflected light of a monitor; (2) a pharmacist's hands, pill bottle label; (3) a DNA helix, rendered in particle light. Beneath each image, invisible at first, a lattice of binary code slowly materialises — these decisions are built on data. On the word <em>"protected"</em>, the binary lattice glows steady teal. On <em>"for how much longer"</em> — a single node in the lattice flickers. Just once. QVH mark appears: minimal, luminous, bottom-right. Music: single piano note, held. 
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">Flickering node expands — becomes a single glowing <em>bit</em>. SMASH CUT to white environment.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">No QVH narration yet. Open with people, not technology. The flicker is a whisper of uncertainty — not an alarm. Music stays below speech threshold throughout SC.01.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 02 -->
+  <div class="scene" id="sc02">
+    <div class="scene-spine">
+      <div class="scene-num">SC.02</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        Classical Computing — What We Have
+        <span class="scene-duration">0:14 – 0:26</span>
+      </div>
+      <div class="scene-vo">
+        "Today's computers — the ones running hospital networks, pharmacy systems, research databases — process information as ones and zeroes. One calculation at a time. The mathematics underpinning their security is extraordinary. It has protected the world's most sensitive data for decades. It still does."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Crisp white space. A single blue-white orb labeled <em>'BIT'</em>. It processes a clean, sequential chain — one padlock icon at a time, each locking perfectly. Each lock is solid, satisfying, reliable. Text overlay, minimal: <em>'1 bit. 1 calculation. Proven for decades.'</em> The visual tone is RESPECT for classical systems — strong, reliable, and still working. A hospital floor plan materialises below: every room's data pipeline locked and flowing. No cracks. No warnings.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">The bit PAUSES — then the camera pulls infinitely close, past the 1 and 0, into the physics beneath. The environment dissolves into deep space-blue.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">CSE note: classical computing is not presented as broken or weak — it is presented as excellent. This makes the quantum contrast feel like evolution, not emergency. The emotional register here is confidence, not anxiety.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 03 -->
+  <div class="scene" id="sc03">
+    <div class="scene-spine">
+      <div class="scene-num">SC.03</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        Superposition — A Different Physics
+        <span class="scene-duration">0:26 – 0:42</span>
+      </div>
+      <div class="scene-vo">
+        "Quantum computers work from a different set of physical rules. At the scale of individual atoms, particles don't simply exist in one state or another — they can exist in <strong>many states simultaneously</strong>. A quantum bit — a qubit — exploits this principle. Rather than calculating one possibility at a time, it can <strong>hold and process many possibilities at once</strong>. Researchers call this superposition. It is not science fiction. It is observable nature — put to engineering purpose."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            From deep inside the bit, the environment expands into an atom-scale world — soft indigo, electric teal. A qubit materialises: not a simple sphere but a shimmering probability cloud — blurred, multi-layered, beautiful. Label: <em>'QUBIT'</em>. Side-by-side comparison: LEFT — classical bit flipping 1, 2, 3 paths in sequence. RIGHT — qubit radiates all paths simultaneously like light through a prism. The comparison is visual poetry, not a scoreboard. Then: overhead hospital floor plan — same as SC.02, but now pathfinder lines from the qubit illuminate ALL corridors at once. Camera lingers — this is wonder, not threat.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">The paths collide — becoming overlapping waves. Environment becomes an ocean surface, seen from above.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">Pace slows here intentionally — this is the conceptual core of the video. Give the qubit visual 3+ seconds to breathe before the VO continues. The wonder of quantum physics should be felt before its implications are introduced.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 04 -->
+  <div class="scene" id="sc04">
+    <div class="scene-spine">
+      <div class="scene-num">SC.04</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        Interference — Finding the Signal
+        <span class="scene-duration">0:42 – 0:58</span>
+      </div>
+      <div class="scene-vo">
+        "Processing many possibilities is only an advantage if you can identify the right ones. This is where <strong>interference</strong> comes in. Quantum algorithms are designed so that the more likely correct answers reinforce each other — like waves building height on the surface of a pond. Less likely answers cancel and diminish. For certain classes of mathematical problems — including some used in cryptography — this approach may offer a significant processing advantage over classical methods."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Ocean surface, top-down. Multiple wave sources. Some waves meet and amplify — a growing luminous peak (CORRECT answer path). Others meet and cancel — disappearing beneath the surface (LESS LIKELY paths). The visual is scientifically accurate: constructive vs. destructive interference. The luminous peak slowly brightens — it does not <em>become</em> the answer; it becomes the <em>most probable</em> answer. A probability dial, elegant and minimal, climbs toward the correct value. Text overlay: <em>'Interference — amplifying what's likely. Diminishing what isn't.'</em> Then: a cryptographic padlock. The probability dial climbing beside it. Not unlocking — but the lock's complexity is visually mapped, with the dial finding its combination through probability, not brute force.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">Slow pull-back from the padlock. It sits within a much larger context — a hospital data architecture. Warm amber light bleeds in at the edges.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">CSE compliance: the padlock does NOT unlock in this scene. The probability dial climbs — it does not complete. This visual language precisely reflects the conditional claim in the VO: <em>may offer an advantage</em>, not <em>will break encryption</em>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 05 -->
+  <div class="scene" id="sc05">
+    <div class="scene-spine">
+      <div class="scene-num">SC.05</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        Healthcare Data — The Long Game
+        <span class="scene-duration">0:58 – 1:14</span>
+      </div>
+      <div class="scene-vo">
+        "Here is what makes this matter for healthcare in a way it may not for other sectors. A patient's genomic profile — created today — may need to remain confidential in 2040. In 2050. A radiology archive doesn't expire. A longitudinal treatment history follows a patient for a lifetime. Healthcare data outlasts the assumptions it was protected under when it was created. And cryptographic standards <strong>evolve on shorter timescales</strong> than the data they protect."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Two parallel timelines, side by side. TOP timeline: <em>Patient Data Lifespan</em> — a genomic file created TODAY, arcing decades across the frame. Dates appear: 2025, 2030, 2040, 2050, beyond. The file icon glows intact throughout. BOTTOM timeline: <em>Cryptographic Standards Cycle</em> — shorter, faster refresh cycles. New standards replacing old ones every 8–12 years, depicted as overlapping bands. The gap between the two timelines is highlighted — gently, in amber. No alarm. Just a clear visual representation of a structural mismatch. A DNA helix, a hospital file, a prescription — each appearing on the top timeline and silently persisting into the future.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">Camera holds on the gap between the two timelines. A third element enters: a clock icon labeled <em>'MIGRATION LEAD TIME'</em> — positioned in the gap. HARD CUT to dark.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">This is the pivotal scene for healthcare audiences specifically. The dual timeline visual makes the argument without any absolute language — the structural mismatch speaks for itself. Do not rush this scene.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 06 -->
+  <div class="scene" id="sc06">
+    <div class="scene-spine">
+      <div class="scene-num">SC.06</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        The Harvest Risk — Named, Qualified
+        <span class="scene-duration">1:14 – 1:26</span>
+      </div>
+      <div class="scene-vo">
+        "Security researchers and agencies have documented a forward-looking concern worth understanding. Encrypted data can be collected today — stored, intact — with the intent to decrypt it later, if and when sufficiently capable quantum systems become available. This is not a confirmed active attack at scale. It is a documented risk scenario. It has a name: <strong>harvest now, decrypt later</strong>. And it is one reason why the preparation timeline matters independently of the quantum development timeline."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Dark environment. A stream of encrypted data packets — represented as sealed, glowing capsules — flow across the frame. Some are intercepted: a neutral collector icon (not a 'villain' figure — this is a systemic risk, not a narrative villain) silently places them into a vault labeled <em>'STORED — UNOPENED'</em>. A second vault appears beside it, labeled <em>'FUTURE CAPABILITY'</em> — with a question mark. The visual clearly shows: data is collected (present), decryption is conditional (future, uncertain). A CSE-compliant text overlay appears: <em>'A documented risk scenario — not a confirmed current attack.'</em> Text fades. The vault remains. Quiet amber glow.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">The vault visual dissolves — replaced by a construction site metaphor. Infrastructure being built. Forward motion. Tone shifts to active and positive.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">The CSE text overlay in this scene is intentional and should be legible on screen — approximately 2 seconds. This protects QVH from any interpretation that they are claiming HNDL is an active confirmed threat. The 'stored — unopened' vault uses present tense for the collection (plausible) and future tense + question mark for decryption (conditional).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 07 -->
+  <div class="scene" id="sc07">
+    <div class="scene-spine">
+      <div class="scene-num">SC.07</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        The Response — Lead Time, Not Alarm
+        <span class="scene-duration">1:26 – 1:38</span>
+      </div>
+      <div class="scene-vo">
+        "The response to this landscape is not urgency for its own sake. It is recognition that <strong>migration takes time</strong>. Post-quantum cryptographic standards — published and available today through NIST — offer a credible path forward. Hybrid approaches can allow organisations to transition gradually, maintaining compatibility with existing systems while strengthening their long-term posture. The window to plan is open. The argument for using it is structural, not speculative."
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Construction site metaphor becomes architectural — a building being reinforced from within. Existing walls (classical infrastructure, blue-white) are being lined with new material (post-quantum layer, teal). The building does not stop operating — clinical workflow icons continue moving through it. Text overlays: <em>'NIST Post-Quantum Standards — published.'</em> Then: <em>'Hybrid migration — gradual, compatible.'</em> A timeline appears, similar to SC.05 — but now it shows a PREPARATION BAND beginning today, extending comfortably before any quantum risk window. There is room. There is time. The visual is reassuring and concrete.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">Building fully reinforced — glowing with layered teal security. Camera pulls back to reveal QVH mark embedded in the architecture. Music rises — not triumphant, but resolved.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">The building-reinforcement metaphor is important: it visualises hybrid cryptography (classical + post-quantum layers coexisting) without requiring any technical explanation. Healthcare audiences understand infrastructure. They understand renovation without shutdown.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 08 -->
+  <div class="scene" id="sc08">
+    <div class="scene-spine">
+      <div class="scene-num">SC.08</div>
+      <div class="scene-dot"></div>
+      <div class="scene-line"></div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-title">
+        QVH — The Closing Argument
+        <span class="scene-duration">1:38 – 1:52</span>
+      </div>
+      <div class="scene-vo">
+        "At Quantum Vision Holdings, we help healthcare organizations understand this transition clearly; the science behind it, the standards emerging around it, and what preparation requires in practice. Not to manufacture urgency, but to recognize where it already exists. Because the data created in a clinic today may still exist decades from now. <strong>The environment protecting it will change. What protects it in the future begins with the decisions made today.</strong>"
+      </div>
+      <div class="scene-meta">
+        <div class="meta-block full">
+          <div class="meta-label visual">🎬 Visual Direction</div>
+          <div class="meta-text">
+            Return to the opening images — physician, pharmacist, researcher. But now the binary lattice beneath them is fully visible, layered, luminous, and deeply structured. The data is still protected. The QVH mark sits within the architecture — not above it, not selling to it — part of it. The final frame: a single patient file, glowing with a multi-layer shield. Below it: a quiet timestamp reading <em>Created: Today. Retained: Decades.</em> QVH logo, minimal. Website: <em>qvhinc.com</em>. Tagline fades in: <em>Quantum-Resilient. Healthcare-First.</em> Fade to black. Music resolves on a single sustained chord — clean, unresolved enough to prompt reflection.
+          </div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label transition">⟶ Transition</div>
+          <div class="meta-text">Fade to black. Logo holds 2.5 seconds in silence. End.</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label notes">📌 Notes</div>
+          <div class="meta-text">Final closing approved by QVH leadership. The three-sentence close — data persists, environment changes, decisions start now — lands harder than a question because it doesn't ask the viewer to reason their way to QVH; it simply states the structural truth and lets the brand sit alongside it. "Recognize where it already exists" is the sharpest CSE-compliant urgency framing in the script: it doesn't create alarm, it points to what is already there.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /script-wrap -->
+
+<!-- CSE COMPLIANCE BLOCK -->
+<div class="section-divider" style="margin-top: 0;">
+  <div class="label">CSE Compliance Audit</div>
+  <div class="line"></div>
+</div>
+<div class="cse-block">
+  <h3>Language Standards Applied Throughout</h3>
+  <ul class="cse-list">
+    <li>"may offer a significant processing advantage" — not "will outperform"</li>
+    <li>"for certain classes of problems" — not "for all encryption"</li>
+    <li>"researchers and agencies have documented" — not "it is confirmed"</li>
+    <li>"a forward-looking risk scenario" — not "an active attack"</li>
+    <li>"estimates suggest 5–15 years" — not "in 10 years quantum will..."</li>
+    <li>"if and when sufficiently capable systems become available" — not "when quantum arrives"</li>
+    <li>HNDL is named and defined — not dramatised or confirmed at scale</li>
+    <li>Classical systems described as proven and strong — not obsolete or broken</li>
+    <li>Preparation case is structural — not fear-based</li>
+    <li>QVH positioned as advisor, not alarm-raiser</li>
+  </ul>
+</div>
+
+<!-- CONSOLIDATED VO -->
+<div class="section-divider">
+  <div class="label">Consolidated Voiceover — Recording Copy</div>
+  <div class="line"></div>
+</div>
+<div class="clean-vo-section">
+  <h2>Clean Script · Single Take · ~1 min 52 sec</h2>
+
+  <div class="vo-block">
+    <div class="vo-block-num">01</div>
+    <div class="vo-block-text">"Somewhere right now, a physician is looking at a scan. A pharmacist is checking a prescription. A researcher is reading a genome. Every one of those decisions rests on an invisible assumption: that the data beneath them is protected. That assumption has held — until recently, reliably. The question now worth asking is: for how much longer?"<span class="vo-block-time">0:00 – 0:14</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">02</div>
+    <div class="vo-block-text">"Today's computers — the ones running hospital networks, pharmacy systems, research databases — process information as ones and zeroes. One calculation at a time. The mathematics underpinning their security is extraordinary. It has protected the world's most sensitive data for decades. It still does."<span class="vo-block-time">0:14 – 0:26</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">03</div>
+    <div class="vo-block-text">"Quantum computers work from a different set of physical rules. At the scale of individual atoms, particles don't simply exist in one state or another — they can exist in many states simultaneously. A quantum bit — a qubit — exploits this principle. Rather than calculating one possibility at a time, it can hold and process many possibilities at once. Researchers call this superposition. It is not science fiction. It is observable nature — put to engineering purpose."<span class="vo-block-time">0:26 – 0:42</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">04</div>
+    <div class="vo-block-text">"Processing many possibilities is only an advantage if you can identify the right ones. This is where interference comes in. Quantum algorithms are designed so that the more likely correct answers reinforce each other — like waves building height on the surface of a pond. Less likely answers cancel and diminish. For certain classes of mathematical problems — including some used in cryptography — this approach may offer a significant processing advantage over classical methods."<span class="vo-block-time">0:42 – 0:58</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">05</div>
+    <div class="vo-block-text">"Here is what makes this matter for healthcare in a way it may not for other sectors. A patient's genomic profile — created today — may need to remain confidential in 2040. In 2050. A radiology archive doesn't expire. A longitudinal treatment history follows a patient for a lifetime. Healthcare data outlasts the assumptions it was protected under when it was created. And cryptographic standards evolve on shorter timescales than the data they protect."<span class="vo-block-time">0:58 – 1:14</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">06</div>
+    <div class="vo-block-text">"Security researchers and agencies have documented a forward-looking concern worth understanding. Encrypted data can be collected today — stored, intact — with the intent to decrypt it later, if and when sufficiently capable quantum systems become available. This is not a confirmed active attack at scale. It is a documented risk scenario. It has a name: harvest now, decrypt later. And it is one reason why the preparation timeline matters independently of the quantum development timeline."<span class="vo-block-time">1:14 – 1:26</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">07</div>
+    <div class="vo-block-text">"The response to this landscape is not urgency for its own sake. It is recognition that migration takes time. Post-quantum cryptographic standards — published and available today through NIST — offer a credible path forward. Hybrid approaches can allow organisations to transition gradually, maintaining compatibility with existing systems while strengthening their long-term posture. The window to plan is open. The argument for using it is structural, not speculative."<span class="vo-block-time">1:26 – 1:38</span></div>
+  </div>
+
+  <div class="vo-block">
+    <div class="vo-block-num">08</div>
+    <div class="vo-block-text">"At Quantum Vision Holdings, we help healthcare organizations understand this transition clearly; the science behind it, the standards emerging around it, and what preparation requires in practice. Not to manufacture urgency, but to recognize where it already exists. Because the data created in a clinic today may still exist decades from now. The environment protecting it will change. What protects it in the future begins with the decisions made today."<span class="vo-block-time">1:38 – 1:52</span></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="brand">Quantum Vision Holdings <br><span>qvhinc.com · Production Script V2.0 · CSE Compliant</span></div>
+  <div class="tagline">Quantum-Resilient. Healthcare-First.</div>
+</footer>
+
+<script>
+  // Staggered scene reveal on scroll
+  const scenes = document.querySelectorAll('.scene');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  scenes.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
